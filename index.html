@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Simonina's drum set 🥁</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+
+  <main class="card">
+    <header class="head">
+      <h1>Simonina's drum set <span class="wiggle">🥁</span></h1>
+      <p class="sub">tocca i pezzi della batteria<span class="desk-only">, usa i pad o la tastiera</span>. registra fino a 2 minuti! 🎤</p>
+    </header>
+
+    <div id="fileWarning" class="notice" hidden>
+      ⚠️ Hai aperto la pagina come file. I tuoi suoni si sentono, ma per <b>registrarli</b> nella sessione
+      apri la pagina da un server locale (vedi LEGGIMI.md) o pubblicala online.
+    </div>
+
+    <section class="stage">
+      <svg id="kit" viewBox="0 0 900 660" role="img" aria-label="Batteria interattiva"></svg>
+    </section>
+
+    <section class="pads" id="pads" aria-label="Pad della batteria"></section>
+
+    <section class="recorder tile mint">
+      <div class="rec-row">
+        <button id="recBtn" class="rec-btn" type="button">
+          <span class="rec-dot"></span><span id="recLabel">Registra</span>
+        </button>
+        <div class="rec-time"><span id="recTime">0:00</span> / <span id="recMax">2:00</span></div>
+      </div>
+      <div class="bar"><div id="recBar" class="bar-fill"></div></div>
+      <ul id="takes" class="takes"></ul>
+      <p id="recUnsupported" class="notice" hidden>Questo browser non supporta la registrazione 😢 Prova con Chrome, Firefox o Safari aggiornati.</p>
+    </section>
+  </main>
+
+  <script src="sounds.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

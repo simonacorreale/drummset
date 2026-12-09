@@ -1,0 +1,7 @@
+Metti qui i tuoi file audio:
+
+kick.mp4  snare.mp4  hihat.mp4  openhat.mp4
+tom1.mp4  tom2.mp4   floortom.mp4  crash.mp4  ride.mp4
+
+Puoi usare nomi o formati diversi (m4a, mp3, wav): basta cambiarli in ../sounds.js
+Se un file manca, la batteria usa un suono di prova.

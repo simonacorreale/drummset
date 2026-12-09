@@ -486,7 +486,26 @@
     if (Object.keys(htmlAudio).length) document.getElementById("fileWarning").hidden = false;
   });
 
-  // sblocca l'audio al primo tocco (necessario su iPhone/Android)
-  ["pointerdown", "keydown", "touchstart"].forEach(ev =>
-    window.addEventListener(ev, resume, { once: true, passive: true }));
+  /* ---------- sblocco audio su smartphone ----------
+     I browser mobili accendono l'audio solo con un gesto "valido":
+     il dito che si ALZA (touchend / pointerup / click), non quello che appoggia.
+     Riproviamo a ogni gesto finché l'audio non è davvero acceso. */
+  // iPhone: suona anche con l'interruttore del silenzioso attivo (Safari 16.4+)
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+
+  const UNLOCK_EVENTS = ["touchend", "pointerup", "click", "keydown"];
+  function unlock() {
+    if (ctx.state !== "running") ctx.resume();
+    // un campione di silenzio: serve ai vecchi iPhone per "aprire" l'audio
+    const b = ctx.createBufferSource();
+    b.buffer = ctx.createBuffer(1, 1, 22050);
+    b.connect(ctx.destination);
+    b.start(0);
+    if (ctx.state === "running") UNLOCK_EVENTS.forEach(ev => window.removeEventListener(ev, unlock, true));
+  }
+  UNLOCK_EVENTS.forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }));
+  // se il telefono mette in pausa l'audio (es. torni da un'altra app), lo riaccendiamo al prossimo tocco
+  ctx.onstatechange = () => {
+    if (ctx.state !== "running") UNLOCK_EVENTS.forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }));
+  };
 })();

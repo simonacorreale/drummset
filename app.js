@@ -27,13 +27,27 @@
     return new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej));
   }
 
+  // Toglie il silenzio all'inizio del file, così il colpo parte subito
+  function trimSilence(buf, soglia = 0.005) {
+    let start = buf.length;
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < start; i++) if (Math.abs(d[i]) > soglia) { start = i; break; }
+    }
+    start = Math.max(0, start - Math.round(buf.sampleRate * 0.002)); // 2 ms di margine per l'attacco
+    if (start === 0 || start >= buf.length) return buf;
+    const out = ctx.createBuffer(buf.numberOfChannels, buf.length - start, buf.sampleRate);
+    for (let c = 0; c < buf.numberOfChannels; c++) out.copyToChannel(buf.getChannelData(c).subarray(start), c);
+    return out;
+  }
+
   function loadSound(key) {
     const s = SOUNDS[key];
     if (!s.file) { sourceType[key] = "synth"; return Promise.resolve(); }
     return fetch(s.file)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(decode)
-      .then(buf => { buffers[key] = buf; sourceType[key] = "file"; })
+      .then(buf => { buffers[key] = trimSilence(buf); sourceType[key] = "file"; })
       .catch(() => IS_FILE ? loadHtmlAudio(key) : (sourceType[key] = "synth"));
   }
 
@@ -153,13 +167,16 @@
     voice.gain.value = vol;
     voice.connect(master);
 
-    if (buffers[key]) {
+    // hi-hat aperto senza un suo file: usa il file dell'hi-hat chiuso invece del suono di prova
+    const fileKey = (key === "openhat" && sourceType.openhat !== "file" && sourceType.hihat === "file") ? "hihat" : key;
+
+    if (buffers[fileKey]) {
       const src = ctx.createBufferSource();
-      src.buffer = buffers[key];
+      src.buffer = buffers[fileKey];
       src.connect(voice);
       src.start(t);
-    } else if (htmlAudio[key]) {
-      const el = htmlAudio[key].cloneNode();
+    } else if (htmlAudio[fileKey]) {
+      const el = htmlAudio[fileKey].cloneNode();
       el.volume = Math.min(1, vol);
       el.play().catch(() => {});
       voice.el = el;

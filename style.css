@@ -204,6 +204,12 @@ h1 {
 }
 .dl:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 
+/* ---------- niente zoom con doppio tocco ---------- */
+html, body, #kit, #kit *, .pad, button, .stage, .pads {
+  touch-action: manipulation;
+}
+#kit, .pad { -webkit-touch-callout: none; }
+
 /* ---------- touch: niente pad/tastiera, basta toccare la batteria ---------- */
 @media (hover: none) and (pointer: coarse) {
   .pads, .desk-only { display: none; }

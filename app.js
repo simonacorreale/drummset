@@ -493,6 +493,15 @@
   // iPhone: suona anche con l'interruttore del silenzioso attivo (Safari 16.4+)
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
 
+  // niente zoom con doppio tocco (iPhone ignora in parte il CSS, quindi lo blocchiamo anche qui)
+  let lastTouchEnd = 0;
+  document.addEventListener("touchend", e => {
+    const now = Date.now();
+    if (now - lastTouchEnd < 350 && !(e.target.closest && e.target.closest("a, audio, input"))) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
+  document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
+
   const UNLOCK_EVENTS = ["touchend", "pointerup", "click", "keydown"];
   function unlock() {
     if (ctx.state !== "running") ctx.resume();
